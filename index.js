@@ -1,14 +1,21 @@
+
 const express = require('express');
+const path = require('path');
 const db = require('./database');
 
 const app = express();
+
+// Middleware
 app.use(express.json());
 
-// Home route
+// Serve frontend files from public folder
+app.use(express.static(path.join(__dirname, 'public'), {
+    index: false
+}));
+
+// Home route - Display Student Dashboard
 app.get('/', (req, res) => {
-    res.json({
-        message: 'Student Management API is running!'
-    });
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // Validate student data
@@ -54,7 +61,9 @@ app.post('/students', (req, res) => {
         VALUES (?, ?, ?, ?)
     `;
 
-    db.run(sql, [name.trim(), email.trim(), age, course.trim()],
+    db.run(
+        sql,
+        [name.trim(), email.trim(), age, course.trim()],
         function (err) {
             if (err) {
                 if (err.code === 'SQLITE_CONSTRAINT') {
@@ -72,10 +81,10 @@ app.post('/students', (req, res) => {
                 message: 'Student added successfully',
                 student: {
                     id: this.lastID,
-                    name,
-                    email,
+                    name: name.trim(),
+                    email: email.trim(),
                     age,
-                    course
+                    course: course.trim()
                 }
             });
         }
@@ -119,7 +128,9 @@ app.put('/students/:id', (req, res) => {
         WHERE id = ?
     `;
 
-    db.run(sql, [name.trim(), email.trim(), age, course.trim(), id],
+    db.run(
+        sql,
+        [name.trim(), email.trim(), age, course.trim(), id],
         function (err) {
             if (err) {
                 if (err.code === 'SQLITE_CONSTRAINT') {
@@ -156,7 +167,9 @@ app.delete('/students/:id', (req, res) => {
         });
     }
 
-    db.run('DELETE FROM students WHERE id = ?', [id],
+    db.run(
+        'DELETE FROM students WHERE id = ?',
+        [id],
         function (err) {
             if (err) {
                 return res.status(500).json({
