@@ -16,7 +16,12 @@ It allows users to perform CRUD operations on student records.
 
 3. Base URL
 
-"http://localhost:3000"
+Local URL:
+http://localhost:3000
+
+Live URL:
+https://student-management-api-cawu.onrender.com
+
 
 4. API Endpoints
 
